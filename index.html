@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kaushan+Script&family=Permanent+Marker&family=Rock+Salt&family=Yellowtail&display=swap"
     rel="stylesheet"
   />
-  <style>
+<style>
     :root {
       --bg: #ffffff;
       --paper: #f6f6f7;
@@ -23,7 +23,7 @@
       --radius: 6px;
     }
 
-* {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -115,11 +115,19 @@
       font-size: 0.85rem;
     }
 
-    /* Hero full-bleed P&B (sem overflow hidden no pai para o logo saltar para fora) */
-    .hero {
+    /* === HERO MOTION SCROLL (CANVAS PREMIUM) === */
+    .hero-scroll-track {
       position: relative;
+      height: 280vh;
+      background: var(--dark);
+    }
+
+    .hero {
+      position: sticky;
+      top: 0;
       width: 100%;
-      min-height: 76vh;
+      height: 100vh;
+      height: 100svh;
       display: flex;
       align-items: center;
       background: var(--dark);
@@ -131,20 +139,60 @@
       overflow: hidden;
     }
 
-    .hero-media img {
+    .hero-media canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: center 25%;
-      filter: grayscale(100%) contrast(1.18) brightness(0.66);
+      display: block;
+      filter: grayscale(100%) contrast(1.16) brightness(0.76);
+    }
+
+    /* Véu superior suave para dar legibilidade ao "Bem-vindo" no frame inicial */
+    .hero-media::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 42%;
+      background: linear-gradient(
+        to bottom,
+        rgba(9, 9, 11, 0.72) 0%,
+        rgba(9, 9, 11, 0.34) 55%,
+        rgba(9, 9, 11, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 1;
     }
 
     .hero-scrim {
       position: absolute;
       inset: 0;
       background: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.56) 46%, rgba(0, 0, 0, 0.14) 100%);
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    /* Texto inicial na zona superior (desaparece gradualmente com o scroll) */
+    .hero-welcome {
+      position: absolute;
+      top: clamp(72px, 13vh, 132px);
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      z-index: 4;
+      width: min(760px, 90vw);
+      text-align: center;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    .hero-welcome-eyebrow {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: clamp(2.1rem, 4.8vw, 3.5rem);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      line-height: 1.06;
+      color: #ffffff;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
     }
 
     .hero-content {
@@ -153,14 +201,63 @@
       padding: 72px 0 96px;
       max-width: 560px;
       color: #ffffff;
+      opacity: 0;
+      transform: translateY(22px);
+      pointer-events: none;
+      will-change: opacity, transform;
     }
 
-    /* Logótipo redondo em destaque 3D na transição do Hero */
+    .hero-content.is-ready {
+      pointer-events: auto;
+    }
+
+.scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 6;
+  color: rgba(255, 255, 255, 0.86);
+  background: rgba(9, 9, 11, 0.56);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  animation: hint-float 2.8s ease-in-out infinite;
+}
+
+@keyframes hint-float {
+  0%, 100% {
+    transform: translate3d(-50%, 0, 0);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  50% {
+    transform: translate3d(-50%, 6px, 0);
+    border-color: rgba(255, 255, 255, 0.36);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint {
+    animation: none;
+  }
+}
+    /* Logótipo redondo em destaque 3D — começa no centro das costas da cadeira e desce até bottom: 0 */
     .hero-logo-badge {
+      --badge-offset: 0px;
+      --badge-scale: 1;
       position: absolute;
       left: 50%;
       bottom: 0;
-      transform: translate(-50%, 50%);
+      transform: translate3d(-50%, calc(50% - var(--badge-offset)), 0) scale(var(--badge-scale));
       z-index: 15;
       width: 136px;
       height: 136px;
@@ -169,25 +266,36 @@
       border: 4px solid #ffffff;
       outline: 1px solid rgba(0, 0, 0, 0.1);
       box-shadow:
-        0 20px 42px rgba(0, 0, 0, 0.45),
-        0 8px 16px rgba(0, 0, 0, 0.28),
-        inset 0 0 14px rgba(255, 255, 255, 0.1);
+        0 0 0 1px rgba(255, 255, 255, 0.22),
+        0 22px 46px rgba(0, 0, 0, 0.65),
+        0 8px 18px rgba(0, 0, 0, 0.4),
+        inset 0 0 14px rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      opacity: 1;
+      pointer-events: none;
+      will-change: transform;
+      transition: box-shadow 0.35s ease;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    .hero-logo-badge:hover {
-      transform: translate(-50%, calc(50% - 5px)) scale(1.04);
-      box-shadow:
-        0 26px 50px rgba(0, 0, 0, 0.52),
-        0 10px 20px rgba(0, 0, 0, 0.32),
-        inset 0 0 16px rgba(255, 255, 255, 0.14);
+    .hero-logo-badge.is-ready {
+      pointer-events: auto;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .hero-logo-badge:hover {
+        transform: translate3d(-50%, calc(50% - var(--badge-offset) - 5px), 0) scale(calc(var(--badge-scale) * 1.04));
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.28),
+          0 26px 50px rgba(0, 0, 0, 0.68),
+          0 10px 20px rgba(0, 0, 0, 0.42),
+          inset 0 0 16px rgba(255, 255, 255, 0.14);
+      }
     }
 
     .hero-logo-badge img {
@@ -517,75 +625,45 @@
     }
 
     /* Fotos / Cartões P&B (3 colunas) */
-.photos-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.photo-card {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  background: var(--dark);
-  overflow: hidden;
-  border-radius: var(--radius);
-}
-
-.photo-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  display: block;
-  filter: grayscale(100%) contrast(1.14) brightness(0.82);
-}
-
-@media (max-width: 900px) {
-  .photos-grid {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 16px;
-  }
-
-  .photo-card {
-    width: 100%;
-    max-width: 380px; /* Opcional: dá um enquadramento mais equilibrado em mobile */
-    margin: 0 auto;
-  }
-}    .photo-card:hover img {
-      transform: scale(1.03);
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
     }
 
-    .photo-overlay {
+    .photo-card {
       position: relative;
-      z-index: 2;
+      aspect-ratio: 4 / 5;
+      background: var(--dark);
+      overflow: hidden;
+      border-radius: var(--radius);
+    }
+
+    .photo-card img {
       width: 100%;
-      padding: 28px 22px 22px;
-      background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.88) 100%);
-      color: #ffffff;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      filter: grayscale(100%) contrast(1.14) brightness(0.82);
     }
 
-    .photo-overlay h3 {
-      font-family: Georgia, "Times New Roman", Times, serif;
-      font-size: 1.45rem;
-      font-weight: 400;
-      margin-bottom: 4px;
+    @media (max-width: 900px) {
+      .photos-grid {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 16px;
+      }
+
+      .photo-card {
+        width: 100%;
+        max-width: 380px;
+        margin: 0 auto;
+      }
     }
 
-    .photo-overlay p {
-      font-size: 0.86rem;
-      color: rgba(255, 255, 255, 0.78);
-      margin-bottom: 14px;
-    }
-
-    .photo-link {
-      display: inline-block;
-      background: #ffffff;
-      color: #09090b;
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      border-radius: 2px;
+    .photo-card:hover img {
+      transform: scale(1.03);
     }
 
     /* === REVIEWS GOOGLE — CARROSSEL INFINITO === */
@@ -796,69 +874,109 @@
     }
 
     /* === LOCALIZAÇÃO E HORÁRIOS === */
-.location-card {
-  border: 1px solid var(--border-light);
-  background: var(--paper);
-  border-radius: 18px;
-  padding: 24px;
-  display: grid;
-  gap: 20px;
+    .location-card {
+      border: 1px solid var(--border-light);
+      background: var(--paper);
+      border-radius: 18px;
+      padding: 24px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .location-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .location-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .location-address {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .hours-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.92rem;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    }
+
+    .hours-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .hours-day {
+      color: var(--muted);
+    }
+
+    .hours-time {
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .hero-btns .btn-shake {
+  will-change: transform;
+  animation: agendar-tremor 2.8s ease-in-out infinite;
 }
 
-.location-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--border-light);
+.hero-btns .btn-shake:hover,
+.hero-btns .btn-shake:focus-visible,
+.hero-btns .btn-shake:active {
+  animation: none;
 }
 
-.location-label {
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin-bottom: 4px;
+@keyframes agendar-tremor {
+  0%, 84%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  86% {
+    transform: translate3d(-2px, 0, 0) rotate(-0.8deg);
+  }
+  88% {
+    transform: translate3d(2px, 0, 0) rotate(0.8deg);
+  }
+  90% {
+    transform: translate3d(-2px, 0, 0) rotate(-0.6deg);
+  }
+  92% {
+    transform: translate3d(2px, 0, 0) rotate(0.6deg);
+  }
+  94% {
+    transform: translate3d(-1px, 0, 0) rotate(-0.3deg);
+  }
+  96% {
+    transform: translate3d(1px, 0, 0) rotate(0.3deg);
+  }
 }
 
-.location-address {
-  font-weight: 700;
-  font-size: 1rem;
-  color: var(--ink);
-}
-
-.hours-list {
-  display: grid;
-  gap: 10px;
-}
-
-.hours-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  font-size: 0.92rem;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
-}
-
-.hours-row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.hours-day {
-  color: var(--muted);
-}
-
-.hours-time {
-  font-weight: 600;
-  color: var(--ink);
+@media (prefers-reduced-motion: reduce) {
+  .hero-btns .btn-shake {
+    animation: none;
+  }
 }
   </style>
-</head>
+  </head>
 <body>
   <header>
     <!-- <div class="container nav">
@@ -876,33 +994,38 @@
   </header>
 
   <main id="topo">
-    <!-- 1. Hero full-bleed com cadeira de barbeiro P&B e logótipo saliente -->
-    <section class="hero" aria-label="Destaque">
-      <div class="hero-media">
-        <img
-          src="cadeira.jpeg"
-          alt="Cadeira de barbeiro em preto e branco"
-        />
-        <div class="hero-scrim"></div>
-      </div>
-
-      <div class="container hero-content">
-        <h1 class="hero-title">A Cadeira está à tua espera!</h1>
-        <p class="hero-sub">
-          Cortes, Barba e Cuidado Masculino. A
-          <span style="color: #004AFD; font-family: 'Kaushan Script', cursive; font-size: 1.2em;">Barbearia Boss</span>
-          oferece um serviço completo. Agende já o teu horário.
-        </p>
-        <div class="hero-btns">
-          <a href="https://sites.appbarber.com.br/barbeariaboss-78l8" target="_blank" rel="noopener" class="btn-box">Agendar</a>
+    <!-- 1. Hero Motion Scroll com cadeira de barbeiro P&B e logótipo saliente -->
+    <div class="hero-scroll-track" id="hero-track">
+      <section class="hero" aria-label="Destaque">
+        <div class="hero-media">
+          <canvas id="hero-canvas"></canvas>
+          <div class="hero-scrim" id="hero-scrim"></div>
         </div>
-      </div>
 
-      <!-- Logótipo redondo em destaque 3D a "saltar" da página -->
-      <a href="#topo" class="hero-logo-badge" aria-label="Barbearia Boss — Topo">
-        <img src="boss_logo.png" alt="Logótipo Barbearia Boss" />
-      </a>
-    </section>
+        <div class="scroll-hint" id="scroll-hint">Desliza para entrar ↓</div>
+
+        <div class="hero-welcome" id="hero-welcome">
+          <p class="hero-welcome-eyebrow" style="color: #004AFD; font-family: 'Kaushan Script', cursive; font-size: 3.1em;">Bem-vindo</p>
+        </div>
+
+        <div class="container hero-content" id="hero-content">
+          <h1 class="hero-title">A Cadeira está à tua espera!</h1>
+          <p class="hero-sub">
+            Cortes, Barba e Cuidado Masculino. A
+            <span style="color: #004AFD; font-family: 'Kaushan Script', cursive; font-size: 1.2em;">Barbearia Boss</span>
+            oferece um serviço completo. Agende já o teu horário.
+          </p>
+          <div class="hero-btns">
+            <a href="https://sites.appbarber.com.br/barbeariaboss-78l8" target="_blank" rel="noopener" class="btn-box btn-shake">Agendar</a>
+          </div>
+        </div>
+
+        <!-- Logótipo redondo em destaque 3D a "saltar" da página -->
+        <a href="#topo" class="hero-logo-badge" id="hero-badge" aria-label="Barbearia Boss — Topo">
+          <img src="boss_logo.png" alt="Logótipo Barbearia Boss" />
+        </a>
+      </section>
+    </div>
 
     <!-- 2. Serviços (menu premium escuro com scroll interno e fade) -->
     <section id="servicos">
@@ -1044,109 +1167,107 @@
     </section>
 
     <section id="reviews">
-  <div class="container">
-    <div class="sec-head reveal">
-      <div>
-        <h2 class="sec-title">O que dizem no Google</h2>
-        <p class="sec-note">4,9 ★ no Google · Passa o rato ou desliza para pausar.</p>
-      </div>
-    </div>
-
-     <!-- Reviews Google -->
-    <div class="reviews-marquee reveal" tabindex="0" aria-label="Avaliações de clientes no Google">
-      <div class="reviews-track" id="reviews-track">
-        <article class="review-card">
-          <div class="review-top">
-            <div>
-              <div class="review-author">Priscilla Gamenha.</div>
-              <div class="review-source">Google · há 2 3 dias</div>
-            </div>
-            <div class="review-stars" aria-label="5 em 5 estrelas">★★★★★</div>
+      <div class="container">
+        <div class="sec-head reveal">
+          <div>
+            <h2 class="sec-title">O que dizem no Google</h2>
+            <p class="sec-note">4,9 ★ no Google · Passa o rato ou desliza para pausar.</p>
           </div>
-          <p class="review-text">“Excelente , adorei , irei voltar de certeza.”</p>
-        </article>
-
-        <article class="review-card">
-          <div class="review-top">
-            <div>
-              <div class="review-author">Wezer Xavier.</div>
-              <div class="review-source">Google · há 1 semana</div>
-            </div>
-            <div class="review-stars" aria-label="5 em 5 estrelas">★★★★★</div>
-          </div>
-          <p class="review-text">“Excelentes profissionais
-                                  Ótimo atendimento
-                                  5 estrelas.
-                                  Recomendo 1000 vezes”</p>
-        </article>
-
-        <article class="review-card">
-          <div class="review-top">
-            <div>
-              <div class="review-author">Edilson Tobias</div>
-              <div class="review-source">Google · há 1 semana</div>
-            </div>
-            <div class="review-stars" aria-label="5 em 5 estrelas">★★★★★</div>
-          </div>
-          <p class="review-text">“A experiencia foi boa gostei foi muito bom”</p>
-        </article>
-
-        <article class="review-card">
-          <div class="review-top">
-            <div>
-              <div class="review-author">Gabriel Pedroso</div>
-              <div class="review-source">Google · há 1 mês</div>
-            </div>
-            <div class="review-stars" aria-label="5 em 5 estrelas">★★★★★</div>
-          </div>
-          <p class="review-text">“Se falarem que tem barbearia melhor é mentira”</p>
-        </article>
-      </div>
-    </div>
-  </div>
-  
-  </section>
-
-<!-- Localização e Horários -->
-  <section id="localizacao">
-  <div class="container">
-    <div class="sec-head reveal">
-      <div>
-        <h2 class="sec-title">Localização &amp; Horários</h2>
-      </div>
-    </div>
-
-    <div class="location-card reveal">
-      <div class="location-top">
-        <div>
-          <div class="location-label">Morada</div>
-          <div class="location-address">R. Mouzinho de Albuquerque 21, 8500-710 Portimão</div>
         </div>
-        <a
-          id="reviews-google-link"
-          href="https://www.google.com/maps/place/Boss+Barbearia/@37.1411244,-8.5416716,1211m/data=!3m1!1e3!4m6!3m5!1s0xd1b298cf3f953fd:0xd58e0f93540208f8!8m2!3d37.1383571!4d-8.5394275!16s%2Fg%2F11rcnw1fyn?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
-          target="_blank"
-          rel="noopener"
-          class="btn-box dark-outline"
-        >
-          Localização
-        </a>
-      </div>
 
-      <div class="hours-list tabular" aria-label="Horários de funcionamento">
-        <div class="hours-row">
-          <span class="hours-day">Segunda a Sábado</span>
-          <span class="hours-time">09:00 – 13:00 | 15:00 – 19:00</span>
-        </div>
-        <div class="hours-row">
-          <span class="hours-day">Domingo</span>
-          <span class="hours-time">Encerrado</span>
+        <!-- Reviews Google -->
+        <div class="reviews-marquee reveal" tabindex="0" aria-label="Avaliações de clientes no Google">
+          <div class="reviews-track" id="reviews-track">
+            <article class="review-card">
+              <div class="review-top">
+                <div>
+                  <div class="review-author">Priscilla Gamenha.</div>
+                  <div class="review-source">Google · há 2 3 dias</div>
+                </div>
+                <div class="review-stars" aria-label="5 em 5 estrelas">★★★★★</div>
+              </div>
+              <p class="review-text">“Excelente , adorei , irei voltar de certeza.”</p>
+            </article>
+
+            <article class="review-card">
+              <div class="review-top">
+                <div>
+                  <div class="review-author">Wezer Xavier.</div>
+                  <div class="review-source">Google · há 1 semana</div>
+                </div>
+                <div class="review-stars" aria-label="5 em 5 estrelas">★★★★★</div>
+              </div>
+              <p class="review-text">“Excelentes profissionais
+                                      Ótimo atendimento
+                                      5 estrelas.
+                                      Recomendo 1000 vezes”</p>
+            </article>
+
+            <article class="review-card">
+              <div class="review-top">
+                <div>
+                  <div class="review-author">Edilson Tobias</div>
+                  <div class="review-source">Google · há 1 semana</div>
+                </div>
+                <div class="review-stars" aria-label="5 em 5 estrelas">★★★★★</div>
+              </div>
+              <p class="review-text">“A experiencia foi boa gostei foi muito bom”</p>
+            </article>
+
+            <article class="review-card">
+              <div class="review-top">
+                <div>
+                  <div class="review-author">Gabriel Pedroso</div>
+                  <div class="review-source">Google · há 1 mês</div>
+                </div>
+                <div class="review-stars" aria-label="5 em 5 estrelas">★★★★★</div>
+              </div>
+              <p class="review-text">“Se falarem que tem barbearia melhor é mentira”</p>
+            </article>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
+    <!-- Localização e Horários -->
+    <section id="localizacao">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div>
+            <h2 class="sec-title">Localização &amp; Horários</h2>
+          </div>
+        </div>
+
+        <div class="location-card reveal">
+          <div class="location-top">
+            <div>
+              <div class="location-label">Morada</div>
+              <div class="location-address">R. Mouzinho de Albuquerque 21, 8500-710 Portimão</div>
+            </div>
+            <a
+              id="reviews-google-link"
+              href="https://www.google.com/maps/place/Boss+Barbearia/@37.1411244,-8.5416716,1211m/data=!3m1!1e3!4m6!3m5!1s0xd1b298cf3f953fd:0xd58e0f93540208f8!8m2!3d37.1383571!4d-8.5394275!16s%2Fg%2F11rcnw1fyn?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
+              target="_blank"
+              rel="noopener"
+              class="btn-box dark-outline"
+            >
+              Localização
+            </a>
+          </div>
+
+          <div class="hours-list tabular" aria-label="Horários de funcionamento">
+            <div class="hours-row">
+              <span class="hours-day">Segunda a Sábado</span>
+              <span class="hours-time">09:00 – 13:00 | 15:00 – 19:00</span>
+            </div>
+            <div class="hours-row">
+              <span class="hours-day">Domingo</span>
+              <span class="hours-time">Encerrado</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Sobre nós enxuto -->
     <section id="sobre" style="padding-bottom: 0;">
@@ -1219,6 +1340,148 @@
       btn.addEventListener("click", clearPressed);
     });
 
+    // === HERO MOTION SCROLL (60 FRAMES WEBP + FALLBACK) ===
+    (() => {
+      const TOTAL_FRAMES = 60;
+      const track = document.getElementById("hero-track");
+      const canvas = document.getElementById("hero-canvas");
+      const scrim = document.getElementById("hero-scrim");
+      const welcome = document.getElementById("hero-welcome");
+      const content = document.getElementById("hero-content");
+      const badge = document.getElementById("hero-badge");
+      const hint = document.getElementById("scroll-hint");
+
+      if (!track || !canvas) return;
+      const ctx = canvas.getContext("2d");
+      const images = new Array(TOTAL_FRAMES);
+      let lastDrawnFrame = -1;
+
+      const drawCover = (img) => {
+        if (!img || !img.complete || !img.naturalWidth) return;
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+        const scale = Math.max(cw / iw, ch / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (cw - dw) * 0.5;
+        const dy = (ch - dh) * 0.25;
+
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.drawImage(img, dx, dy, dw, dh);
+      };
+
+      const findNearestLoaded = (targetIndex) => {
+        if (images[targetIndex]?.complete && images[targetIndex]?.naturalWidth) {
+          return images[targetIndex];
+        }
+        for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
+          const prev = targetIndex - offset;
+          const next = targetIndex + offset;
+          if (prev >= 0 && images[prev]?.complete && images[prev]?.naturalWidth) return images[prev];
+          if (next < TOTAL_FRAMES && images[next]?.complete && images[next]?.naturalWidth) return images[next];
+        }
+        return null;
+      };
+
+      const resizeCanvas = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(canvas.clientWidth * dpr);
+        canvas.height = Math.floor(canvas.clientHeight * dpr);
+        const currentImg = findNearestLoaded(Math.max(0, lastDrawnFrame));
+        if (currentImg) drawCover(currentImg);
+      };
+
+      for (let i = 0; i < TOTAL_FRAMES; i++) {
+        const img = new Image();
+        const num = String(i + 1).padStart(3, "0");
+        img.src = `frames/frame_${num}.webp`;
+        if (i === 0) {
+          img.onload = () => {
+            resizeCanvas();
+            drawCover(img);
+            lastDrawnFrame = 0;
+          };
+          img.onerror = () => {
+            const fallback = new Image();
+            fallback.src = "cadeira.jpeg";
+            fallback.onload = () => {
+              resizeCanvas();
+              drawCover(fallback);
+            };
+          };
+        }
+        images[i] = img;
+      }
+
+      let target = 0;
+      let current = 0;
+
+      const onScroll = () => {
+        const rect = track.getBoundingClientRect();
+        const maxScroll = track.offsetHeight - window.innerHeight;
+        if (maxScroll <= 0) return;
+        target = Math.max(0, Math.min(1, -rect.top / maxScroll));
+      };
+
+      const tick = () => {
+        current += (target - current) * 0.16;
+
+        const motionProgress = Math.min(1, current / 0.8);
+        const frameIndex = Math.min(
+          TOTAL_FRAMES - 1,
+          Math.max(0, Math.round(motionProgress * (TOTAL_FRAMES - 1)))
+        );
+
+        if (frameIndex !== lastDrawnFrame) {
+          const imgToDraw = findNearestLoaded(frameIndex);
+          if (imgToDraw) {
+            drawCover(imgToDraw);
+            lastDrawnFrame = frameIndex;
+          }
+        }
+
+        if (hint) {
+          hint.style.opacity = current > 0.04 ? "0" : "1";
+        }
+
+        if (welcome) {
+          const welcomeFade = 1 - Math.max(0, Math.min(1, current / 0.42));
+          welcome.style.opacity = String(welcomeFade);
+          welcome.style.transform = `translate3d(-50%, ${-(1 - welcomeFade) * 26}px, 0)`;
+        }
+
+        const uiProgress = Math.max(0, Math.min(1, (current - 0.66) / 0.26));
+        if (scrim) scrim.style.opacity = String(uiProgress);
+        if (content) {
+          content.style.opacity = String(uiProgress);
+          content.style.transform = `translateY(${(1 - uiProgress) * 22}px)`;
+          content.classList.toggle("is-ready", uiProgress > 0.6);
+        }
+
+        if (badge) {
+          const heroHeight = track.firstElementChild?.clientHeight || window.innerHeight;
+          const startOffset = heroHeight * 0.48;
+          const badgeRaw = Math.max(0, Math.min(1, current / 0.85));
+          const badgeEased = badgeRaw < 0.5
+            ? 2 * badgeRaw * badgeRaw
+            : 1 - Math.pow(-2 * badgeRaw + 2, 2) / 2;
+
+          badge.style.setProperty("--badge-offset", `${(startOffset * (1 - badgeEased)).toFixed(1)}px`);
+          badge.style.setProperty("--badge-scale", (1.06 - 0.06 * badgeEased).toFixed(3));
+          badge.classList.toggle("is-ready", current > 0.65);
+        }
+
+        requestAnimationFrame(tick);
+      };
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("scroll", onScroll, { passive: true });
+      resizeCanvas();
+      onScroll();
+      requestAnimationFrame(tick);
+    })();
   </script>
 </body>
 </html>
